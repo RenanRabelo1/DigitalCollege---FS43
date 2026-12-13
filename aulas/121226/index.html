@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard de usuários</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <aside class="menu">
+    <strong class="marca">Painel</strong>
+    <nav>
+      <a href="#" aria-current="page">Usuários</a>
+      <a href="#">Relatórios</a>
+      <a href="#">Configurações</a>
+    </nav>
+  </aside>
+
+  <main class="conteudo">
+    <header class="topo">
+      <h1>Usuários</h1>
+      <button onclick="gerarModalCadastro()" type="button" class="btn btn-primario" id="btnNovo">Novo usuário</button>
+    </header>
+
+    <section class="resumo" aria-label="Resumo">
+      <div><span>Total</span><strong id="totalUsuarios">0</strong></div>
+      <div><span>Ativos</span><strong id="totalAtivos">0</strong></div>
+      <div><span>Inativos</span><strong id="totalInativos">0</strong></div>
+    </section>
+
+    <section class="lista">
+      <div class="rolagem">
+        <table>
+          <thead>
+            <tr>
+              <th>Nome</th>
+              <th>E-mail</th>
+              <th>Perfil</th>
+              <th>Status</th>
+              <th>Ações</th>
+            </tr>
+          </thead>
+          <!-- Insira as linhas aqui via JS -->
+          <tbody id="tabelaUsuarios"></tbody>
+        </table>
+      </div>
+      <p class="vazio">Nenhum usuário cadastrado. Clique em “Novo usuário” para começar.</p>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

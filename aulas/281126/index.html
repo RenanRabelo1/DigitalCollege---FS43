@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cantina Central · Painel do cardápio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topo">
+    <div class="marca"><span class="logo">C</span> Cantina Central · Painel do cardápio</div>
+    <small id="publicado"></small>
+  </header>
+
+  <main class="layout">
+    <section class="card lista">
+      <div class="lista-topo">
+        <div>
+          <h1>Itens do cardápio</h1>
+          <p class="sub" id="contagem"></p>
+        </div>
+        <button class="btn amarelo" id="btnNovo">+ Novo item</button>
+      </div>
+
+      <div class="filtros">
+        <input type="text" id="busca" placeholder="Buscar por nome...">
+        <button class="chip ativo" data-cat="Todos">Todos</button>
+        <button class="chip" data-cat="Entradas">Entradas</button>
+        <button class="chip" data-cat="Pratos">Pratos</button>
+        <button class="chip" data-cat="Sobremesas">Sobremesas</button>
+        <button class="chip" data-cat="Bebidas">Bebidas</button>
+      </div>
+
+      <table>
+        <thead>
+          <tr><th>Item</th><th>Categoria</th><th>Preço</th><th>Status</th><th></th></tr>
+        </thead>
+        <tbody id="tabela"></tbody>
+      </table>
+    </section>
+
+    <aside class="card edicao">
+      <h2 id="tituloForm">Editar item</h2>
+      <p class="sub" id="subForm"></p>
+
+      <label>Nome do item
+        <input type="text" id="nome">
+      </label>
+
+      <div class="linha">
+        <label>Categoria
+          <select id="categoria">
+            <option>Entradas</option>
+            <option>Pratos</option>
+            <option>Sobremesas</option>
+            <option>Bebidas</option>
+          </select>
+        </label>
+        <label>Preço (R$)
+          <input type="text" id="preco">
+        </label>
+      </div>
+
+      <label>Descrição
+        <textarea id="descricao" rows="3"></textarea>
+      </label>
+
+      <label>Foto do prato
+        <div class="foto"><span id="fotoNome">sem foto</span> <button type="button" id="btnFoto">Trocar</button></div>
+      </label>
+
+      <div class="switch-linha">
+        <div>
+          <strong>Disponível no cardápio</strong>
+          <small>Clientes veem este item na vitrine online</small>
+        </div>
+        <label class="switch"><input type="checkbox" id="disponivel"><span></span></label>
+      </div>
+
+      <div class="acoes">
+        <button class="btn amarelo" id="btnSalvar">Salvar alterações</button>
+        <div class="linha">
+          <button class="btn contorno" id="btnCriar">Criar como novo</button>
+          <button class="btn perigo" id="btnExcluir">Excluir item</button>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
