@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <!-- Faz o layout se adaptar à largura do celular -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrendRadar — Algoritmo do Instagram</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!--
+    ESTRUTURA DA PÁGINA
+    header  → topo com nome e filtros
+    main    → os blocos do dashboard, em grid
+      1. KPIs           (#kpis)        sinais que o algoritmo pesa
+      2. Gráfico        (#grafico)     alcance dos últimos 7 dias
+      3. Trends         (#trends)      formatos virais no SEU nicho
+      4. Áudios         (#audios)      áudios de Reels em alta
+      5. Seus Reels     (#meus-reels)  quais posts o algoritmo premiou
+      6. Dicas          (#dicas)       lembretes do que o algoritmo valoriza
+
+    GANCHOS PARA O JS
+    - Cada bloco tem um id: use document.getElementById('trends') etc.
+    - Valores que o JS vai trocar estão em atributos data-* (ex.: data-kpi="retencao").
+    - Os dados abaixo são EXEMPLOS fixos: apague e gere pelo JS quando estiver pronto.
+  -->
+
+  <!-- ===================== TOPO ===================== -->
+  <header class="topo">
+    <div class="marca">
+      <!-- Ícone feito só com CSS (ver .marca-icone no style.css) -->
+      <span class="marca-icone" aria-hidden="true"></span>
+      <div>
+        <h1>TrendRadar</h1>
+        <p class="subtitulo">O que o algoritmo está premiando no seu nicho</p>
+      </div>
+    </div>
+
+    <!-- Filtros: ainda não fazem nada. O JS vai escutar o evento "change" deles. -->
+    <form class="filtros" id="filtros">
+      <label>
+        Nicho
+        <select id="filtro-nicho" name="nicho">
+          <option value="fitness">Fitness</option>
+          <option value="humor">Humor</option>
+          <option value="moda">Moda</option>
+          <option value="tech">Tecnologia</option>
+          <option value="culinaria">Culinária</option>
+        </select>
+      </label>
+      <label>
+        Período
+        <select id="filtro-periodo" name="periodo">
+          <option value="7">Últimos 7 dias</option>
+          <option value="30">Últimos 30 dias</option>
+        </select>
+      </label>
+    </form>
+  </header>
+
+  <main class="painel">
+
+    <!-- ===================== 1. KPIs =====================
+         Os 4 números que mais pesam no ranking hoje.
+         .variacao.sobe = verde | .variacao.desce = vermelho -->
+    <section class="bloco bloco-kpis" id="kpis" aria-label="Indicadores da conta">
+
+      <article class="kpi">
+        <h2 class="kpi-titulo">Retenção média</h2>
+        <p class="kpi-valor" data-kpi="retencao">62%</p>
+        <p class="variacao sobe">+4,1% vs semana anterior</p>
+        <p class="kpi-dica">Quanto do Reel as pessoas assistem. Sinal nº 1.</p>
+      </article>
+
+      <article class="kpi">
+        <h2 class="kpi-titulo">Envios por alcance</h2>
+        <p class="kpi-valor" data-kpi="envios">3,8%</p>
+        <p class="variacao sobe">+0,9%</p>
+        <p class="kpi-dica">Compartilhamentos por DM. Leva para não-seguidores.</p>
+      </article>
+
+      <article class="kpi">
+        <h2 class="kpi-titulo">Likes por alcance</h2>
+        <p class="kpi-valor" data-kpi="likes">5,2%</p>
+        <p class="variacao desce">−0,6%</p>
+        <p class="kpi-dica">Pesa mais entre quem já te segue.</p>
+      </article>
+
+      <article class="kpi">
+        <h2 class="kpi-titulo">Alcance (não seguidores)</h2>
+        <p class="kpi-valor" data-kpi="alcance">48,3 mil</p>
+        <p class="variacao sobe">+12%</p>
+        <p class="kpi-dica">Mostra se o algoritmo está te recomendando.</p>
+      </article>
+
+    </section>
+
+    <!-- ===================== 2. GRÁFICO =====================
+         Gráfico de barras SÓ com CSS.
+         A altura de cada barra vem da variável --valor (0 a 100).
+         No JS: barra.style.setProperty('--valor', 80) -->
+    <section class="bloco bloco-grafico" id="grafico">
+      <header class="bloco-topo">
+        <h2>Alcance diário</h2>
+        <span class="etiqueta">últimos 7 dias</span>
+      </header>
+
+      <div class="grafico" role="img" aria-label="Gráfico de alcance diário dos últimos 7 dias">
+        <!-- data-valor = número real (para tooltip/JS). --valor = altura em % -->
+        <div class="barra" style="--valor: 40" data-valor="4200"><span>Seg</span></div>
+        <div class="barra" style="--valor: 55" data-valor="5800"><span>Ter</span></div>
+        <div class="barra" style="--valor: 35" data-valor="3700"><span>Qua</span></div>
+        <div class="barra" style="--valor: 70" data-valor="7400"><span>Qui</span></div>
+        <div class="barra" style="--valor: 100" data-valor="10500"><span>Sex</span></div>
+        <div class="barra" style="--valor: 85" data-valor="8900"><span>Sáb</span></div>
+        <div class="barra" style="--valor: 60" data-valor="6300"><span>Dom</span></div>
+      </div>
+    </section>
+
+    <!-- ===================== 3. TRENDS DO NICHO =====================
+         Uma lista de trends. Cada <li> é um item que o JS vai repetir.
+         --fit (0 a 100) controla a barrinha de "combina com seu nicho". -->
+    <section class="bloco bloco-trends" id="trends">
+      <header class="bloco-topo">
+        <h2>Trends virais no seu nicho</h2>
+        <span class="etiqueta">atualizado hoje</span>
+      </header>
+
+      <ul class="lista-trends" id="lista-trends">
+        <li class="trend">
+          <div class="trend-info">
+            <h3>"POV: primeiro dia de academia"</h3>
+            <p>Formato: Reel 7–12s · texto na tela + corte no beat</p>
+          </div>
+          <div class="trend-dados">
+            <span class="selo selo-quente">Em alta</span>
+            <div class="fit" style="--fit: 92" aria-label="Combina 92% com seu nicho">
+              <span class="fit-barra"></span>
+            </div>
+            <small>92% fit</small>
+          </div>
+        </li>
+
+        <li class="trend">
+          <div class="trend-info">
+            <h3>"Antes x depois em 3 cortes"</h3>
+            <p>Formato: Reel com transição · retenção alta no final</p>
+          </div>
+          <div class="trend-dados">
+            <span class="selo selo-subindo">Subindo</span>
+            <div class="fit" style="--fit: 78" aria-label="Combina 78% com seu nicho">
+              <span class="fit-barra"></span>
+            </div>
+            <small>78% fit</small>
+          </div>
+        </li>
+
+        <li class="trend">
+          <div class="trend-info">
+            <h3>"Coisas que ninguém te conta sobre…"</h3>
+            <p>Formato: Carrossel 6–8 slides · gera muitos envios</p>
+          </div>
+          <div class="trend-dados">
+            <span class="selo selo-subindo">Subindo</span>
+            <div class="fit" style="--fit: 65" aria-label="Combina 65% com seu nicho">
+              <span class="fit-barra"></span>
+            </div>
+            <small>65% fit</small>
+          </div>
+        </li>
+
+        <li class="trend">
+          <div class="trend-info">
+            <h3>"Rotina 5h da manhã"</h3>
+            <p>Formato: Reel vlog · saturando</p>
+          </div>
+          <div class="trend-dados">
+            <span class="selo selo-caindo">Esfriando</span>
+            <div class="fit" style="--fit: 40" aria-label="Combina 40% com seu nicho">
+              <span class="fit-barra"></span>
+            </div>
+            <small>40% fit</small>
+          </div>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ===================== 4. ÁUDIOS EM ALTA =====================
+         Tabela: bom para treinar JS gerando <tr> a partir de um array. -->
+    <section class="bloco bloco-audios" id="audios">
+      <header class="bloco-topo">
+        <h2>Áudios em alta</h2>
+        <span class="etiqueta">Reels</span>
+      </header>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">#</th>
+            <th scope="col">Áudio</th>
+            <th scope="col">Usos</th>
+            <th scope="col">24h</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-audios">
+          <tr>
+            <td>1</td>
+            <td><strong>Batida Lo-fi Verão</strong><br><small>@produtor.x</small></td>
+            <td>182 mil</td>
+            <td class="variacao sobe">+38%</td>
+          </tr>
+          <tr>
+            <td>2</td>
+            <td><strong>"Não era isso que eu pedi"</strong><br><small>áudio original</small></td>
+            <td>96 mil</td>
+            <td class="variacao sobe">+21%</td>
+          </tr>
+          <tr>
+            <td>3</td>
+            <td><strong>Funk Remix 2026</strong><br><small>@dj.y</small></td>
+            <td>310 mil</td>
+            <td class="variacao desce">−5%</td>
+          </tr>
+          <tr>
+            <td>4</td>
+            <td><strong>Piano Motivacional</strong><br><small>@trilhas</small></td>
+            <td>54 mil</td>
+            <td class="variacao sobe">+64%</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================== 5. SEUS REELS =====================
+         Seus posts ordenados pelo que o algoritmo mais valoriza.
+         Ótimo exercício de JS: ordenar o array por retenção ou envios. -->
+    <section class="bloco bloco-reels" id="meus-reels">
+      <header class="bloco-topo">
+        <h2>Seus Reels que o algoritmo premiou</h2>
+        <span class="etiqueta">ordenado por envios</span>
+      </header>
+
+      <table class="tabela">
+        <thead>
+          <tr>
+            <th scope="col">Post</th>
+            <th scope="col">Retenção</th>
+            <th scope="col">Envios</th>
+            <th scope="col">Alcance</th>
+          </tr>
+        </thead>
+        <tbody id="tabela-reels">
+          <tr>
+            <td><strong>3 erros no supino</strong><br><small>há 2 dias</small></td>
+            <td>71%</td>
+            <td>1.240</td>
+            <td>32 mil</td>
+          </tr>
+          <tr>
+            <td><strong>POV: primeiro treino</strong><br><small>há 5 dias</small></td>
+            <td>68%</td>
+            <td>860</td>
+            <td>21 mil</td>
+          </tr>
+          <tr>
+            <td><strong>Marmita da semana</strong><br><small>há 6 dias</small></td>
+            <td>54%</td>
+            <td>310</td>
+            <td>9,8 mil</td>
+          </tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- ===================== 6. DICAS =====================
+         Conteúdo fixo: o que o algoritmo valoriza hoje (pesquisa dez/2026). -->
+    <section class="bloco bloco-dicas" id="dicas">
+      <header class="bloco-topo">
+        <h2>O que o algoritmo valoriza</h2>
+      </header>
+      <ol class="dicas">
+        <li><strong>Gancho nos 3 primeiros segundos.</strong> Retenção é o sinal mais forte.</li>
+        <li><strong>Conteúdo que dá vontade de mandar pra alguém.</strong> Envio por DM pesa mais que like para alcançar novos públicos.</li>
+        <li><strong>Seja original.</strong> Repostar sem transformar tira você das recomendações.</li>
+        <li><strong>Trend do seu nicho &gt; trend genérica.</strong> Hashtag hoje só ajuda a categorizar.</li>
+      </ol>
+    </section>
+
+  </main>
+
+  <footer class="rodape">
+    <!-- Mostre aqui a data da última atualização dos dados (via JS) -->
+    <p>Dados de exemplo · <span id="ultima-atualizacao">19/12/2026</span></p>
+  </footer>
+
+  <!-- O JS entra aqui. "defer" = só roda depois do HTML carregar. -->
+  <script src="script.js" defer></script>
+</body>
+</html>

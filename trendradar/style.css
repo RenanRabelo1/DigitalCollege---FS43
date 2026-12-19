@@ -1,0 +1,404 @@
+/* =========================================================
+   TrendRadar — style.css
+   Ordem do arquivo:
+   1. Variáveis (cores, espaços)  → mude o tema só aqui
+   2. Reset e base
+   3. Topo (header + filtros)
+   4. Grid do painel
+   5. Blocos genéricos
+   6. KPIs
+   7. Gráfico de barras (CSS puro)
+   8. Trends
+   9. Tabelas (áudios e reels)
+   10. Dicas e rodapé
+   11. Responsivo
+   ========================================================= */
+
+
+/* ---------- 1. VARIÁVEIS ---------- */
+:root {
+  /* Fundo e superfícies, do mais escuro ao mais claro */
+  --fundo: #0b0b10;
+  --card: #15151d;
+  --card-borda: #262633;
+
+  /* Texto */
+  --texto: #f2f2f5;
+  --texto-suave: #9a9aab;
+
+  /* Gradiente do Instagram (roxo → rosa → laranja) */
+  --ig-gradiente: linear-gradient(45deg, #833ab4, #fd1d1d 55%, #fcb045);
+  --ig-rosa: #e1306c;
+
+  /* Status */
+  --verde: #2ecc71;
+  --vermelho: #ff5c5c;
+  --amarelo: #fcb045;
+
+  /* Espaços e cantos */
+  --espaco: 1rem;
+  --raio: 14px;
+}
+
+
+/* ---------- 2. RESET E BASE ---------- */
+/* border-box: padding não aumenta o tamanho final do elemento */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--fundo);
+  color: var(--texto);
+  line-height: 1.5;
+  padding: var(--espaco);
+}
+
+h1, h2, h3 { line-height: 1.2; }
+
+small { color: var(--texto-suave); }
+
+
+/* ---------- 3. TOPO ---------- */
+.topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;          /* filtros descem para baixo em tela pequena */
+  gap: var(--espaco);
+  max-width: 1200px;
+  margin: 0 auto calc(var(--espaco) * 1.5);
+}
+
+.marca {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* Ícone tipo câmera do IG: quadrado arredondado com gradiente + círculo */
+.marca-icone {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--ig-gradiente);
+  position: relative;
+}
+.marca-icone::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+}
+
+/* Texto com gradiente: o fundo é recortado no formato das letras */
+.marca h1 {
+  font-size: 1.5rem;
+  background: var(--ig-gradiente);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subtitulo {
+  color: var(--texto-suave);
+  font-size: 0.9rem;
+}
+
+.filtros {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.filtros label {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  gap: 0.25rem;
+}
+
+.filtros select {
+  background: var(--card);
+  color: var(--texto);
+  border: 1px solid var(--card-borda);
+  border-radius: 8px;
+  padding: 0.5rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+}
+
+/* Anel visível ao navegar com teclado (acessibilidade) */
+.filtros select:focus-visible {
+  outline: 2px solid var(--ig-rosa);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 4. GRID DO PAINEL ----------
+   12 colunas: cada bloco diz quantas ocupa com grid-column.
+   Em telas pequenas (seção 11) tudo vira 1 coluna. */
+.painel {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: var(--espaco);
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.bloco-kpis    { grid-column: span 12; }
+.bloco-grafico { grid-column: span 5; }
+.bloco-trends  { grid-column: span 7; }
+.bloco-audios  { grid-column: span 6; }
+.bloco-reels   { grid-column: span 6; }
+.bloco-dicas   { grid-column: span 12; }
+
+
+/* ---------- 5. BLOCOS GENÉRICOS ---------- */
+.bloco {
+  background: var(--card);
+  border: 1px solid var(--card-borda);
+  border-radius: var(--raio);
+  padding: calc(var(--espaco) * 1.25);
+}
+
+.bloco-topo {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--espaco);
+}
+
+.bloco-topo h2 { font-size: 1rem; }
+
+.etiqueta {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--texto-suave);
+  border: 1px solid var(--card-borda);
+  border-radius: 999px;   /* 999px = pílula */
+  padding: 0.2rem 0.6rem;
+}
+
+/* Variação positiva/negativa, usada nos KPIs e nas tabelas */
+.variacao { font-size: 0.8rem; font-weight: 600; }
+.variacao.sobe  { color: var(--verde); }
+.variacao.desce { color: var(--vermelho); }
+.variacao.sobe::before  { content: "▲ "; }
+.variacao.desce::before { content: "▼ "; }
+
+
+/* ---------- 6. KPIs ----------
+   O bloco de KPIs não tem fundo: cada .kpi é um card próprio. */
+.bloco-kpis {
+  background: none;
+  border: none;
+  padding: 0;
+  display: grid;
+  /* auto-fit: cabe quantos cards de no mínimo 200px couberem */
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--espaco);
+}
+
+.kpi {
+  background: var(--card);
+  border: 1px solid var(--card-borda);
+  border-radius: var(--raio);
+  padding: calc(var(--espaco) * 1.25);
+  position: relative;
+  overflow: hidden;
+}
+
+/* Faixa de gradiente no topo do card */
+.kpi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ig-gradiente);
+}
+
+.kpi-titulo {
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--texto-suave);
+}
+
+.kpi-valor {
+  font-size: 2rem;
+  font-weight: 700;
+  margin: 0.25rem 0;
+}
+
+.kpi-dica {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  margin-top: 0.5rem;
+}
+
+
+/* ---------- 7. GRÁFICO DE BARRAS ----------
+   Cada .barra recebe --valor (0–100) no HTML.
+   A altura é calculada: --valor * 1% da área do gráfico. */
+.grafico {
+  display: flex;
+  align-items: flex-end;    /* barras crescem de baixo para cima */
+  gap: 0.6rem;
+  height: 200px;
+  padding-bottom: 1.5rem;   /* espaço para os nomes dos dias */
+}
+
+.barra {
+  flex: 1;
+  height: calc(var(--valor) * 1%);
+  background: var(--ig-gradiente);
+  border-radius: 6px 6px 0 0;
+  position: relative;
+  transition: opacity 0.2s;
+}
+
+.barra:hover { opacity: 0.75; }
+
+/* Nome do dia embaixo da barra */
+.barra span {
+  position: absolute;
+  bottom: -1.4rem;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 0.7rem;
+  color: var(--texto-suave);
+}
+
+
+/* ---------- 8. TRENDS ---------- */
+.lista-trends {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.trend {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--espaco);
+  padding: 0.75rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.trend h3 { font-size: 0.95rem; }
+
+.trend p {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+}
+
+.trend-dados {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 0.3rem;
+  min-width: 110px;
+}
+
+/* Selos de status da trend */
+.selo {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+}
+.selo-quente  { background: rgba(225, 48, 108, 0.18); color: var(--ig-rosa); }
+.selo-subindo { background: rgba(46, 204, 113, 0.15); color: var(--verde); }
+.selo-caindo  { background: rgba(154, 154, 171, 0.15); color: var(--texto-suave); }
+
+/* Barra de "fit com o nicho": trilho cinza + preenchimento = --fit % */
+.fit {
+  width: 100%;
+  height: 6px;
+  background: var(--card-borda);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.fit-barra {
+  display: block;
+  height: 100%;
+  width: calc(var(--fit) * 1%);
+  background: var(--ig-gradiente);
+}
+
+
+/* ---------- 9. TABELAS ---------- */
+.tabela {
+  width: 100%;
+  border-collapse: collapse;   /* junta as bordas das células */
+  font-size: 0.85rem;
+}
+
+.tabela th {
+  text-align: left;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  color: var(--texto-suave);
+  padding: 0 0.5rem 0.5rem;
+}
+
+.tabela td {
+  padding: 0.65rem 0.5rem;
+  border-top: 1px solid var(--card-borda);
+  vertical-align: middle;
+}
+
+.tabela tbody tr:hover { background: rgba(255, 255, 255, 0.03); }
+
+
+/* ---------- 10. DICAS E RODAPÉ ---------- */
+.dicas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--espaco);
+  padding-left: 1.2rem;
+  font-size: 0.9rem;
+}
+
+.dicas li::marker {
+  color: var(--ig-rosa);
+  font-weight: 700;
+}
+
+.rodape {
+  text-align: center;
+  color: var(--texto-suave);
+  font-size: 0.75rem;
+  margin-top: calc(var(--espaco) * 2);
+}
+
+
+/* ---------- 11. RESPONSIVO ----------
+   Abaixo de 900px: cada bloco ocupa a linha inteira. */
+@media (max-width: 900px) {
+  .bloco-grafico,
+  .bloco-trends,
+  .bloco-audios,
+  .bloco-reels { grid-column: span 12; }
+}
+
+@media (max-width: 500px) {
+  .filtros { width: 100%; }
+  .filtros label { flex: 1; }
+  .trend { flex-direction: column; align-items: flex-start; }
+  .trend-dados { align-items: flex-start; width: 100%; }
+}
