@@ -12,6 +12,11 @@
    9. Tabelas (áudios e reels)
    10. Dicas e rodapé
    11. Responsivo
+   12. Menu de navegação
+   13. Formulários e botões
+   14. Login
+   15. Tela de posts (CRUD): ações, diálogo, aviso
+   16. Motion (animações)  → tudo que se mexe está aqui
    ========================================================= */
 
 
@@ -38,6 +43,14 @@
   /* Espaços e cantos */
   --espaco: 1rem;
   --raio: 14px;
+
+  /* Motion: todas as animações usam estes tokens, assim o ritmo é um só */
+  --dur-rapida: 150ms;                            /* hover, foco, clique */
+  --dur: 250ms;                                   /* mudanças de estado */
+  --dur-entrada: 400ms;                           /* elementos entrando na tela */
+  --ease-entrada: cubic-bezier(0.16, 1, 0.3, 1);  /* ease-out: começa rápido, freia no fim */
+  --ease-saida: cubic-bezier(0.7, 0, 0.84, 0);    /* ease-in: começa devagar, sai rápido */
+  --ease-mola: cubic-bezier(0.34, 1.56, 0.64, 1); /* passa um pouco do ponto e volta (mola) */
 }
 
 
@@ -62,6 +75,9 @@ body {
 h1, h2, h3 { line-height: 1.2; }
 
 small { color: var(--texto-suave); }
+
+/* Garante que o atributo hidden sempre esconde, mesmo em elementos com display próprio */
+[hidden] { display: none !important; }
 
 
 /* ---------- 3. TOPO ---------- */
@@ -158,6 +174,8 @@ small { color: var(--texto-suave); }
 .bloco-audios  { grid-column: span 6; }
 .bloco-reels   { grid-column: span 6; }
 .bloco-dicas   { grid-column: span 12; }
+.bloco-form    { grid-column: span 5; align-self: start; }
+.bloco-lista   { grid-column: span 7; }
 
 
 /* ---------- 5. BLOCOS GENÉRICOS ---------- */
@@ -393,7 +411,9 @@ small { color: var(--texto-suave); }
   .bloco-grafico,
   .bloco-trends,
   .bloco-audios,
-  .bloco-reels { grid-column: span 12; }
+  .bloco-reels,
+  .bloco-form,
+  .bloco-lista { grid-column: span 12; }
 }
 
 @media (max-width: 500px) {
@@ -401,4 +421,404 @@ small { color: var(--texto-suave); }
   .filtros label { flex: 1; }
   .trend { flex-direction: column; align-items: flex-start; }
   .trend-dados { align-items: flex-start; width: 100%; }
+}
+
+
+/* ---------- 12. MENU DE NAVEGAÇÃO ---------- */
+.menu {
+  display: flex;
+  gap: 1.25rem;
+  align-items: center;
+}
+
+.menu a {
+  color: var(--texto-suave);
+  text-decoration: none;
+  font-size: 0.9rem;
+  padding: 0.25rem 0;
+  position: relative;
+  transition: color var(--dur-rapida) ease-out;
+}
+
+/* Sublinhado em gradiente: nasce do centro com scaleX (transform não trava a página) */
+.menu a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -2px;
+  height: 2px;
+  background: var(--ig-gradiente);
+  transform: scaleX(0);
+  transition: transform var(--dur) var(--ease-entrada);
+}
+
+.menu a:hover,
+.menu a[aria-current="page"] { color: var(--texto); }
+
+.menu a:hover::after,
+.menu a[aria-current="page"]::after { transform: scaleX(1); }
+
+.menu a:focus-visible {
+  outline: 2px solid var(--ig-rosa);
+  outline-offset: 4px;
+  border-radius: 4px;
+}
+
+.menu-sair { margin-left: 0.5rem; }
+
+
+/* ---------- 13. FORMULÁRIOS E BOTÕES ---------- */
+.formulario {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.formulario label {
+  font-size: 0.8rem;
+  color: var(--texto-suave);
+  margin-top: 0.5rem;
+}
+
+.formulario input,
+.formulario select,
+.busca {
+  width: 100%;
+  background: var(--fundo);
+  color: var(--texto);
+  border: 1px solid var(--card-borda);
+  border-radius: 8px;
+  padding: 0.65rem 0.75rem;
+  font: inherit;
+  font-size: 0.9rem;
+  transition: border-color var(--dur-rapida) ease-out, box-shadow var(--dur-rapida) ease-out;
+}
+
+/* Foco: borda rosa + "brilho" suave em volta, animado */
+.formulario input:focus,
+.formulario select:focus,
+.busca:focus {
+  outline: none;
+  border-color: var(--ig-rosa);
+  box-shadow: 0 0 0 3px rgba(225, 48, 108, 0.25);
+}
+
+.busca { width: auto; max-width: 200px; padding: 0.45rem 0.7rem; }
+
+/* Dois campos lado a lado */
+.campos-duplos {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.campos-duplos > div { display: flex; flex-direction: column; gap: 0.4rem; }
+
+.obrigatorio { color: var(--ig-rosa); }
+
+.ajuda {
+  font-size: 0.75rem;
+  color: var(--texto-suave);
+  margin-top: 0.5rem;
+}
+
+.msg-erro {
+  color: var(--vermelho);
+  font-size: 0.85rem;
+  margin-top: 0.5rem;
+}
+
+.acoes-form {
+  display: flex;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+/* Botão base. Os modificadores (primário, secundário, perigo) só mudam a cor. */
+.botao {
+  border: 1px solid transparent;
+  border-radius: 10px;
+  padding: 0.7rem 1.2rem;
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition:
+    transform var(--dur-rapida) var(--ease-mola),
+    filter var(--dur-rapida) ease-out,
+    background-color var(--dur-rapida) ease-out;
+}
+
+.botao-primario { background: var(--ig-gradiente); color: #fff; }
+.botao-primario:hover { filter: brightness(1.12); }
+
+.botao-secundario {
+  background: transparent;
+  color: var(--texto);
+  border-color: var(--card-borda);
+}
+.botao-secundario:hover { background: rgba(255, 255, 255, 0.06); }
+
+.botao-perigo { background: var(--vermelho); color: #fff; }
+.botao-perigo:hover { filter: brightness(1.1); }
+
+/* Clique: o botão "afunda" um pouco e volta com efeito mola ao soltar */
+.botao:active { transform: scale(0.96); }
+
+.botao:focus-visible,
+.botao-icone:focus-visible {
+  outline: 2px solid var(--ig-rosa);
+  outline-offset: 2px;
+}
+
+
+/* ---------- 14. LOGIN ---------- */
+/* Centraliza o card na tela inteira */
+.pagina-login {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.card-login {
+  width: 100%;
+  max-width: 380px;
+  background: var(--card);
+  border: 1px solid var(--card-borda);
+  border-radius: var(--raio);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+}
+
+/* Mesma faixa de gradiente dos KPIs, para parecer da mesma família */
+.card-login::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: var(--ig-gradiente);
+}
+
+.card-login .marca { margin-bottom: 1rem; }
+.card-login .botao { margin-top: 1rem; }
+
+
+/* ---------- 15. TELA DE POSTS (CRUD) ---------- */
+/* Em tela pequena a tabela rola na horizontal em vez de espremer */
+.tabela-rolavel { overflow-x: auto; }
+
+.acoes-linha {
+  white-space: nowrap;
+  text-align: right;
+}
+
+/* Botões pequenos de texto dentro da tabela */
+.botao-icone {
+  background: none;
+  border: 1px solid var(--card-borda);
+  color: var(--texto-suave);
+  border-radius: 8px;
+  padding: 0.3rem 0.6rem;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+  transition:
+    color var(--dur-rapida) ease-out,
+    border-color var(--dur-rapida) ease-out,
+    transform var(--dur-rapida) var(--ease-mola);
+}
+.botao-icone:hover { color: var(--texto); border-color: var(--texto-suave); }
+.botao-icone.perigo:hover { color: var(--vermelho); border-color: var(--vermelho); }
+.botao-icone:active { transform: scale(0.94); }
+
+/* Modo edição: o JS adiciona .editando no #cadastro e a borda acende */
+.bloco-form { transition: border-color var(--dur) ease-out, box-shadow var(--dur) ease-out; }
+.bloco-form.editando {
+  border-color: var(--ig-rosa);
+  box-shadow: 0 0 0 1px var(--ig-rosa);
+}
+
+.vazio {
+  text-align: center;
+  color: var(--texto-suave);
+  padding: 2rem 1rem;
+  font-size: 0.9rem;
+}
+
+/* Diálogo de confirmação (<dialog>) */
+.dialogo {
+  margin: auto;                 /* centraliza */
+  width: min(90vw, 400px);
+  background: var(--card);
+  color: var(--texto);
+  border: 1px solid var(--card-borda);
+  border-radius: var(--raio);
+  padding: 1.5rem;
+}
+.dialogo h2 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+.dialogo p { color: var(--texto-suave); font-size: 0.9rem; }
+.dialogo .acoes-form { justify-content: flex-end; }
+
+/* Fundo escurecido atrás do diálogo */
+.dialogo::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+  backdrop-filter: blur(3px);
+}
+
+/* Aviso (toast) no canto de baixo. Escondido: fora da tela e transparente. */
+.aviso {
+  position: fixed;
+  left: 50%;
+  bottom: 1.5rem;
+  background: var(--texto);
+  color: var(--fundo);
+  font-weight: 600;
+  font-size: 0.9rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 999px;
+  pointer-events: none;        /* invisível não pode bloquear cliques */
+  opacity: 0;
+  transform: translate(-50%, 150%);
+  /* Saída: mais curta e com ease-in */
+  transition: opacity var(--dur-rapida) var(--ease-saida), transform var(--dur) var(--ease-saida);
+}
+
+.aviso.visivel {
+  opacity: 1;
+  transform: translate(-50%, 0);
+  /* Entrada: mais longa, com mola */
+  transition: opacity var(--dur) ease-out, transform var(--dur-entrada) var(--ease-mola);
+}
+
+/* Utilitário: esconde da tela mas o leitor de tela ainda lê */
+.visualmente-oculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 500px) {
+  .campos-duplos { grid-template-columns: 1fr; }
+  .menu { width: 100%; justify-content: space-between; }
+}
+
+
+/* ---------- 16. MOTION ----------
+   Regras seguidas (guia de design do Kernel, seção Animation):
+   - Só transform e opacity: não força o navegador a recalcular o layout.
+   - Entrada com ease-out, saída com ease-in e mais curta (~60% da entrada).
+   - Listas entram em cascata (stagger) de 40ms por item.
+   - No máximo 1–2 elementos animados por tela: KPIs + barras no dashboard,
+     card no login, linhas/diálogo/aviso nos posts.
+   - Toda animação responde a algo (página abriu, clicou, salvou, removeu).
+   - Quem pede "reduzir movimento" no sistema não vê animação (fim da seção). */
+
+/* Elemento surgindo de baixo, usado nos cards */
+@keyframes entrar-subindo {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* Barra do gráfico crescendo a partir da base */
+@keyframes crescer-barra {
+  from { transform: scaleY(0); }
+  to   { transform: scaleY(1); }
+}
+
+/* Linha nova da tabela: desliza da esquerda e acende o fundo */
+@keyframes linha-entrando {
+  from { opacity: 0; transform: translateX(-16px); background: rgba(225, 48, 108, 0.25); }
+  to   { opacity: 1; transform: translateX(0); background: transparent; }
+}
+
+/* Linha removida: some para a direita */
+@keyframes linha-saindo {
+  to { opacity: 0; transform: translateX(24px); }
+}
+
+/* Diálogo abre a partir de um pouco menor (escala + fade) */
+@keyframes dialogo-abrindo {
+  from { opacity: 0; transform: scale(0.94); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes aparecer { from { opacity: 0; } }
+
+/* Erro "balança" para chamar atenção quando aparece */
+@keyframes tremer {
+  0%, 100% { transform: translateX(0); }
+  25%      { transform: translateX(-5px); }
+  75%      { transform: translateX(5px); }
+}
+
+/* --- Dashboard: KPIs entram em cascata ---
+   "backwards" = aplica o estado inicial durante o delay e solta depois.
+   ("both" prenderia o transform final e o hover abaixo pararia de funcionar.) */
+.kpi {
+  animation: entrar-subindo var(--dur-entrada) var(--ease-entrada) backwards;
+  transition: transform var(--dur) var(--ease-entrada), border-color var(--dur) ease-out;
+}
+.kpi:nth-child(2) { animation-delay: 40ms; }
+.kpi:nth-child(3) { animation-delay: 80ms; }
+.kpi:nth-child(4) { animation-delay: 120ms; }
+
+/* Hover: o card sobe 3px, mostrando que dá para interagir */
+.kpi:hover {
+  transform: translateY(-3px);
+  border-color: #3a3a4a;
+}
+
+/* --- Dashboard: barras crescem em sequência, depois dos KPIs --- */
+.barra {
+  transform-origin: bottom;
+  animation: crescer-barra 500ms var(--ease-entrada) backwards;
+  animation-delay: calc(150ms + var(--i, 0) * 40ms);
+}
+/* --i = posição da barra (o JS também pode definir: barra.style.setProperty('--i', 3)) */
+.barra:nth-child(2) { --i: 1; }
+.barra:nth-child(3) { --i: 2; }
+.barra:nth-child(4) { --i: 3; }
+.barra:nth-child(5) { --i: 4; }
+.barra:nth-child(6) { --i: 5; }
+.barra:nth-child(7) { --i: 6; }
+
+/* --- Trends e linhas de tabela: só mudança suave no hover --- */
+.trend,
+.tabela tbody tr { transition: background-color var(--dur-rapida) ease-out; }
+.trend:hover { background: rgba(255, 255, 255, 0.06); }
+
+.fit-barra { transition: width var(--dur) var(--ease-entrada); }
+
+/* --- Login: card sobe ao abrir a página --- */
+.card-login { animation: entrar-subindo var(--dur-entrada) var(--ease-entrada) backwards; }
+
+/* --- Erro aparecendo (quando o JS tira o hidden) --- */
+.msg-erro:not([hidden]) { animation: tremer 300ms ease-in-out; }
+
+/* --- CRUD: classes que o JS adiciona nas linhas --- */
+.tabela tr.entrando { animation: linha-entrando 600ms var(--ease-entrada); }
+/* Saída mais curta que a entrada. O JS espera o "animationend" para dar tr.remove() */
+.tabela tr.saindo   { animation: linha-saindo 250ms var(--ease-saida) forwards; }
+
+/* --- Diálogo --- */
+.dialogo[open] { animation: dialogo-abrindo var(--dur) var(--ease-entrada); }
+.dialogo[open]::backdrop { animation: aparecer var(--dur) ease-out; }
+
+/* --- Acessibilidade: "reduzir movimento" ligado no sistema ---
+   Duração quase zero (e não "none") para o evento animationend
+   continuar disparando: assim o JS de remover linha não quebra. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+  }
 }

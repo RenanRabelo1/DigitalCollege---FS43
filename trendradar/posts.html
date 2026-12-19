@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meus posts — TrendRadar</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!--
+    TELA DE CRUD DOS POSTS
+    C (cadastro)    → #form-post, botão "Salvar"
+    R (listagem)    → #tabela-posts (uma <tr> por post)
+    U (atualização) → botão "Editar" da linha joga os dados no formulário
+    D (remoção)     → botão "Remover" abre o #dialogo-remover para confirmar
+
+    GANCHOS PARA O JS
+    - Guarde os posts num array e salve no localStorage (JSON.stringify / JSON.parse).
+    - Cada post precisa de um id único (ex.: Date.now()).
+    - #post-id vazio = cadastrando. #post-id preenchido = editando aquele post.
+    - Botões das linhas têm data-acao="editar|remover" e data-id="...":
+      escute o "click" no #tabela-posts e veja event.target.dataset (delegação de eventos).
+    - Animações prontas no CSS, é só adicionar a classe:
+        linha nova        → tr.classList.add('entrando')
+        linha removida    → tr.classList.add('saindo'), espere o "animationend" e depois tr.remove()
+        aviso (toast)     → #aviso: troque o texto e adicione a classe 'visivel' (tire depois de ~3s)
+        modo edição       → #cadastro.classList.add('editando') acende a borda do formulário
+    - Diálogo: dialogo.showModal() abre, dialogo.close() fecha.
+  -->
+
+  <!-- ===================== TOPO (igual ao do dashboard) ===================== -->
+  <header class="topo">
+    <div class="marca">
+      <span class="marca-icone" aria-hidden="true"></span>
+      <div>
+        <h1>TrendRadar</h1>
+        <p class="subtitulo">Cadastre seus posts para alimentar o painel</p>
+      </div>
+    </div>
+
+    <!-- aria-current="page" marca o link da página atual (estilo e acessibilidade) -->
+    <nav class="menu" aria-label="Principal">
+      <a href="index.html">Dashboard</a>
+      <a href="posts.html" aria-current="page">Meus posts</a>
+      <a href="login.html" class="menu-sair">Sair</a>
+    </nav>
+  </header>
+
+  <main class="painel">
+
+    <!-- ===================== FORMULÁRIO (cadastro e edição) ===================== -->
+    <section class="bloco bloco-form" id="cadastro">
+      <header class="bloco-topo">
+        <!-- O JS troca este título para "Editar post" quando estiver editando -->
+        <h2 id="titulo-form">Novo post</h2>
+      </header>
+
+      <form class="formulario" id="form-post" novalidate>
+        <!-- Campo invisível: guarda o id do post que está sendo editado -->
+        <input type="hidden" id="post-id" name="id">
+
+        <label for="post-titulo">Título <span class="obrigatorio" aria-hidden="true">*</span></label>
+        <input type="text" id="post-titulo" name="titulo" placeholder="Ex.: 3 erros no supino" required>
+
+        <!-- .campos-duplos = dois campos lado a lado -->
+        <div class="campos-duplos">
+          <div>
+            <label for="post-tipo">Tipo</label>
+            <select id="post-tipo" name="tipo">
+              <option value="reel">Reel</option>
+              <option value="carrossel">Carrossel</option>
+              <option value="foto">Foto</option>
+            </select>
+          </div>
+          <div>
+            <label for="post-data">Data <span class="obrigatorio" aria-hidden="true">*</span></label>
+            <input type="date" id="post-data" name="data" required>
+          </div>
+        </div>
+
+        <div class="campos-duplos">
+          <div>
+            <label for="post-retencao">Retenção (%)</label>
+            <input type="number" id="post-retencao" name="retencao" min="0" max="100" placeholder="62">
+          </div>
+          <div>
+            <label for="post-alcance">Alcance</label>
+            <input type="number" id="post-alcance" name="alcance" min="0" placeholder="32000">
+          </div>
+        </div>
+
+        <div class="campos-duplos">
+          <div>
+            <label for="post-envios">Envios</label>
+            <input type="number" id="post-envios" name="envios" min="0" placeholder="1240">
+          </div>
+          <div>
+            <label for="post-likes">Likes</label>
+            <input type="number" id="post-likes" name="likes" min="0" placeholder="1800">
+          </div>
+        </div>
+
+        <p class="ajuda">Os números estão no Insights de cada post no Instagram.</p>
+
+        <!-- Erro de validação: o JS mostra removendo o hidden -->
+        <p class="msg-erro" id="erro-post" role="alert" hidden>Preencha título e data.</p>
+
+        <div class="acoes-form">
+          <button type="submit" class="botao botao-primario">Salvar</button>
+          <!-- Só aparece no modo edição: o JS remove o hidden -->
+          <button type="button" class="botao botao-secundario" id="cancelar-edicao" hidden>Cancelar edição</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ===================== LISTAGEM ===================== -->
+    <section class="bloco bloco-lista" id="listagem">
+      <header class="bloco-topo">
+        <h2>Posts cadastrados</h2>
+        <input type="search" class="busca" id="busca-posts" placeholder="Buscar por título" aria-label="Buscar posts">
+      </header>
+
+      <!-- .tabela-rolavel: em tela pequena a tabela rola para o lado em vez de quebrar -->
+      <div class="tabela-rolavel">
+        <table class="tabela">
+          <thead>
+            <tr>
+              <th scope="col">Post</th>
+              <th scope="col">Retenção</th>
+              <th scope="col">Envios</th>
+              <th scope="col">Alcance</th>
+              <th scope="col"><span class="visualmente-oculto">Ações</span></th>
+            </tr>
+          </thead>
+          <tbody id="tabela-posts">
+            <!-- EXEMPLOS: o JS apaga e gera estas linhas a partir do array -->
+            <tr>
+              <td><strong>3 erros no supino</strong><br><small>Reel · 17/12/2026</small></td>
+              <td>71%</td>
+              <td>1.240</td>
+              <td>32.000</td>
+              <td class="acoes-linha">
+                <button type="button" class="botao-icone" data-acao="editar" data-id="1">Editar</button>
+                <button type="button" class="botao-icone perigo" data-acao="remover" data-id="1">Remover</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>POV: primeiro treino</strong><br><small>Reel · 14/12/2026</small></td>
+              <td>68%</td>
+              <td>860</td>
+              <td>21.000</td>
+              <td class="acoes-linha">
+                <button type="button" class="botao-icone" data-acao="editar" data-id="2">Editar</button>
+                <button type="button" class="botao-icone perigo" data-acao="remover" data-id="2">Remover</button>
+              </td>
+            </tr>
+            <tr>
+              <td><strong>Marmita da semana</strong><br><small>Carrossel · 13/12/2026</small></td>
+              <td>54%</td>
+              <td>310</td>
+              <td>9.800</td>
+              <td class="acoes-linha">
+                <button type="button" class="botao-icone" data-acao="editar" data-id="3">Editar</button>
+                <button type="button" class="botao-icone perigo" data-acao="remover" data-id="3">Remover</button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Estado vazio: o JS mostra quando o array estiver vazio -->
+      <p class="vazio" id="lista-vazia" hidden>Nenhum post ainda. Cadastre o primeiro no formulário.</p>
+    </section>
+
+  </main>
+
+  <!-- ===================== CONFIRMAÇÃO DE REMOÇÃO =====================
+       <dialog> é nativo do HTML: showModal() abre com fundo escurecido
+       e a tecla Esc já fecha sozinha. -->
+  <dialog class="dialogo" id="dialogo-remover" aria-labelledby="dialogo-titulo">
+    <h2 id="dialogo-titulo">Remover post?</h2>
+    <!-- O JS coloca o título do post aqui -->
+    <p>O post <strong id="dialogo-post">"3 erros no supino"</strong> será apagado. Isso não pode ser desfeito.</p>
+    <div class="acoes-form">
+      <button type="button" class="botao botao-secundario" id="dialogo-cancelar">Cancelar</button>
+      <button type="button" class="botao botao-perigo" id="dialogo-confirmar">Remover</button>
+    </div>
+  </dialog>
+
+  <!-- ===================== AVISO (toast) =====================
+       aria-live="polite": leitor de tela lê o texto quando ele muda -->
+  <div class="aviso" id="aviso" role="status" aria-live="polite">Post salvo!</div>
+
+  <script src="script.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TrendRadar — Wireframe</title>
+  <!--
+    Wireframe = esqueleto das telas, sem cor nem conteúdo real.
+    O CSS fica aqui dentro (e não no style.css) porque esta página
+    é só documentação: não faz parte do site.
+  -->
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: #f4f4f4; color: #333; padding: 2rem; }
+    h1 { margin-bottom: .25rem; }
+    .intro { color: #666; margin-bottom: 2rem; }
+
+    /* Cada tela é uma "moldura" de navegador */
+    .tela { background: #fff; border: 2px solid #999; border-radius: 8px; margin-bottom: 3rem; max-width: 1000px; }
+    .tela-titulo { background: #ddd; padding: .5rem 1rem; font-weight: 600; border-bottom: 2px solid #999; }
+    .tela-corpo { padding: 1.5rem; display: grid; gap: 1rem; }
+
+    /* Caixa genérica: tracejada, com o nome do que vai ali */
+    .cx { border: 2px dashed #aaa; border-radius: 6px; padding: .75rem; color: #777; font-size: .85rem;
+          display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px; }
+    .alto { min-height: 180px; }
+    .linha { display: grid; gap: 1rem; }
+    .c2 { grid-template-columns: 1fr 1fr; }
+    .c4 { grid-template-columns: repeat(4, 1fr); }
+    .c57 { grid-template-columns: 5fr 7fr; }
+    .topo { grid-template-columns: 1fr auto auto auto; }
+    .centro { max-width: 360px; margin: 2rem auto; width: 100%; }
+
+    .nota { font-size: .8rem; color: #555; background: #fffbe6; border-left: 4px solid #e0c200; padding: .5rem .75rem; }
+  </style>
+</head>
+<body>
+
+  <h1>TrendRadar — Wireframe</h1>
+  <p class="intro">Fluxo: Login → Dashboard ⇄ Meus posts (cadastro, listagem, edição e remoção)</p>
+
+  <!-- ========== TELA 1: LOGIN ========== -->
+  <section class="tela">
+    <div class="tela-titulo">1. Login — login.html</div>
+    <div class="tela-corpo">
+      <div class="centro linha">
+        <div class="cx">Logo + nome</div>
+        <div class="cx">Campo: e-mail</div>
+        <div class="cx">Campo: senha</div>
+        <div class="cx">Botão: Entrar</div>
+        <div class="cx">Mensagem de erro (escondida)</div>
+      </div>
+      <p class="nota">Ao entrar com sucesso → vai para o Dashboard.</p>
+    </div>
+  </section>
+
+  <!-- ========== TELA 2: DASHBOARD ========== -->
+  <section class="tela">
+    <div class="tela-titulo">2. Dashboard — index.html</div>
+    <div class="tela-corpo">
+      <div class="linha topo">
+        <div class="cx">Logo + nome</div>
+        <div class="cx">Menu: Dashboard | Meus posts</div>
+        <div class="cx">Filtros: nicho, período</div>
+        <div class="cx">Sair</div>
+      </div>
+      <div class="linha c4">
+        <div class="cx">KPI Retenção</div>
+        <div class="cx">KPI Envios</div>
+        <div class="cx">KPI Likes</div>
+        <div class="cx">KPI Alcance</div>
+      </div>
+      <div class="linha c57">
+        <div class="cx alto">Gráfico de alcance (barras)</div>
+        <div class="cx alto">Lista de trends do nicho</div>
+      </div>
+      <div class="linha c2">
+        <div class="cx alto">Tabela de áudios em alta</div>
+        <div class="cx alto">Tabela dos seus Reels (vem do cadastro)</div>
+      </div>
+      <div class="cx">Dicas do algoritmo</div>
+      <p class="nota">KPIs e "Seus Reels" são calculados a partir dos posts cadastrados na tela 3.</p>
+    </div>
+  </section>
+
+  <!-- ========== TELA 3: MEUS POSTS (CRUD) ========== -->
+  <section class="tela">
+    <div class="tela-titulo">3. Meus posts — posts.html</div>
+    <div class="tela-corpo">
+      <div class="linha topo">
+        <div class="cx">Logo + nome</div>
+        <div class="cx">Menu: Dashboard | Meus posts</div>
+        <div class="cx">Busca</div>
+        <div class="cx">Sair</div>
+      </div>
+      <div class="linha c57">
+        <div class="cx alto">Formulário: título, tipo, data, retenção, envios, likes, alcance<br>Botões: Salvar | Cancelar edição</div>
+        <div class="cx alto">Tabela de posts<br>cada linha: dados + botões Editar | Remover</div>
+      </div>
+      <p class="nota">
+        Cadastrar: preencher e salvar. Listar: tabela. Atualizar: "Editar" joga a linha no formulário.
+        Remover: "Remover" pede confirmação antes de apagar.
+      </p>
+    </div>
+  </section>
+
+</body>
+</html>
